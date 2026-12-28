@@ -217,6 +217,7 @@
         "use strict";
 
         const STORAGE_KEY = "balotas-result-v1";
+        const PUBLIC_SITE_URL = "https://d2531640-droid.github.io/resultados-loteria/";
         const COLORS = ["red", "yellow", "blue"];
         const COLOR_NAMES = { red: "Rojo", yellow: "Amarillo", blue: "Azul" };
         const DEFAULT_RESULT = {
@@ -240,6 +241,7 @@
         const status = document.querySelector("#form-status");
         const shareHint = document.querySelector("#share-hint");
         const sharedPrefix = "#resultado=";
+        const isLocalFile = window.location.protocol === "file:";
         let result = clone(DEFAULT_RESULT);
         let readOnly = false;
 
@@ -343,15 +345,22 @@
             } else if (!document.execCommand("copy")) {
               throw new Error("Selecciona el enlace y cópialo manualmente.");
             }
-            shareHint.textContent = "¡Enlace copiado! Compártelo con quien quieras.";
+            shareHint.textContent = isLocalFile
+              ? "Enlace copiado, pero el sitio debe publicarse para que otros puedan abrirlo."
+              : "¡Enlace copiado! Compártelo con quien quieras.";
             document.querySelector("#announcement").textContent = "Enlace copiado al portapapeles.";
           } catch (error) {
-            shareHint.textContent = "El enlace está listo. Selecciónalo y cópialo para compartirlo.";
+            shareHint.textContent = isLocalFile
+              ? "Selecciona y copia el enlace. El sitio debe publicarse para que otros puedan abrirlo."
+              : "El enlace está listo. Selecciónalo y cópialo para compartirlo.";
             setStatus(`No se pudo copiar automáticamente: ${error.message}`, true);
           }
         }
 
         try {
+          if (isLocalFile) {
+            shareHint.textContent = "Abriste un archivo descargado. Para compartir, publica el sitio y usa su dirección web.";
+          }
           const shared = decodeSharedResult(window.location.hash);
           if (shared) {
             result = shared;
@@ -405,14 +414,19 @@
               result = readForm();
               render();
             }
-            const url = `${window.location.href.split("#")[0]}${sharedPrefix}${encodeResult(result)}`;
+            const baseUrl = isLocalFile ? PUBLIC_SITE_URL : window.location.href.split("#")[0];
+            const url = `${baseUrl}${sharedPrefix}${encodeResult(result)}`;
             document.querySelector("#share-url").value = url;
             document.querySelector("#share-link-box").hidden = false;
-            shareHint.textContent = "Enlace listo: puedes copiarlo o compartirlo.";
+            shareHint.textContent = isLocalFile
+              ? "Enlace preparado para la página web. Solo abrirá cuando publiques el sitio."
+              : "Enlace listo: puedes copiarlo o compartirlo.";
             if (navigator.share) {
               try {
                 await navigator.share({ title: result.title, text: `${result.lottery}: ${result.balls.map((ball) => String(ball.number).padStart(2, "0")).join(" · ")}`, url });
-                shareHint.textContent = "Resultado compartido. También puedes copiar el enlace.";
+                shareHint.textContent = isLocalFile
+                  ? "Enlace enviado. El sitio debe publicarse para que otros puedan abrirlo."
+                  : "Resultado compartido. También puedes copiar el enlace.";
               } catch (error) {
                 if (error.name === "AbortError") {
                   shareHint.textContent = "No se compartió. Puedes copiar el enlace de abajo.";

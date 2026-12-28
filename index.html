@@ -206,7 +206,7 @@
             </div>
             <p class="form-status" id="form-status" role="status"></p>
           </form>
-          <button class="button secondary" id="edit-copy" type="button">Crear mi propia copia</button>
+          <button class="button secondary" id="edit-copy" type="button">Editar una copia</button>
         </section>
       </div>
       <footer class="footer">Herramienta didáctica. Los resultados se guardan en este navegador; cada enlace compartido contiene una copia de los resultados.</footer>
@@ -323,6 +323,16 @@
           status.classList.toggle("error", isError);
         }
 
+        function saveResult() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
+            return true;
+          } catch (error) {
+            setStatus(`No se pudo guardar en este navegador: ${error.message}`, true);
+            return false;
+          }
+        }
+
         async function copyShareLink() {
           const linkInput = document.querySelector("#share-url");
           linkInput.focus();
@@ -358,7 +368,7 @@
             }
           }
         } catch (error) {
-          setStatus(`No se pudo cargar el resultado: ${error.message}`, true);
+          setStatus(`No se pudo cargar el resultado guardado: ${error.message}`, true);
         }
         render();
 
@@ -367,9 +377,8 @@
           if (readOnly) return;
           try {
             result = readForm();
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
             render();
-            setStatus("Cambios guardados en este navegador.");
+            if (saveResult()) setStatus("Cambios guardados en este navegador.");
           } catch (error) {
             setStatus(error.message, true);
           }
@@ -378,15 +387,16 @@
         document.querySelector("#reset-button").addEventListener("click", () => {
           if (readOnly) return;
           result = clone(DEFAULT_RESULT);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
           render();
-          setStatus("Se restableció el resultado de ejemplo.");
+          if (saveResult()) setStatus("Se restableció el resultado de ejemplo.");
         });
 
         document.querySelector("#edit-copy").addEventListener("click", () => {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
-          window.location.hash = "";
-          window.location.reload();
+          readOnly = false;
+          editor.classList.remove("is-readonly");
+          document.querySelector("#editor-description").textContent = "Edita esta copia y guárdala en tu navegador.";
+          render();
+          setStatus("Ya puedes editar este resultado y compartir tu propia copia.");
         });
 
         document.querySelector("#share-button").addEventListener("click", async () => {

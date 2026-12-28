@@ -4,7 +4,7 @@ Página didáctica, estática y en español para crear resultados de lotería co
 
 ## Compartir un resultado
 
-Pulsa **Compartir resultado**. La página muestra un enlace listo para copiar, además de ofrecer el menú nativo de compartir cuando está disponible. Cada enlace muestra una copia del resultado y se puede abrir sin iniciar sesión. Si luego cambias los datos, comparte un enlace nuevo: cada enlace conserva la copia que se creó en ese momento. Los cambios del modo edición se guardan en el navegador donde se hicieron.
+Pulsa **Compartir resultado**. La página muestra un enlace listo para copiar, además de ofrecer el menú nativo de compartir cuando está disponible. Cada enlace muestra una copia del resultado y se puede abrir sin iniciar sesión. Quien recibe el enlace puede pulsar **Editar una copia** para personalizar y compartir sus propios cambios. Cada enlace conserva la copia que se creó en ese momento; el modo edición guarda los cambios en el navegador donde se hicieron.
 
 ## Publicación
 

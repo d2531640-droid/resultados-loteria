@@ -75,6 +75,10 @@
       .result-note { margin: 25px 0 0; padding: 15px 17px; border-radius: 13px; background: #f4f3ef; color: #666d80; font-size: 13px; line-height: 1.55; }
       .share-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 19px; }
       .share-hint { color: #878c9b; font-size: 12px; }
+      .share-link-box { margin-top: 13px; padding: 13px; border: 1px solid #e2e3e7; border-radius: 12px; background: #f8f8f5; }
+      .share-link-controls { display: flex; gap: 8px; }
+      .share-link-controls input { min-width: 0; }
+      [hidden] { display: none !important; }
       .button { display: inline-flex; min-height: 43px; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border: 0; border-radius: 11px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 750; transition: transform .15s, background .15s; }
       .button:hover { transform: translateY(-1px); background: #2a3354; }
       .button.secondary { border: 1px solid #dadce4; background: white; color: var(--ink); }
@@ -124,6 +128,7 @@
         .fields { grid-template-columns: 1fr; }
         .field.full { grid-column: auto; }
         .share-row { align-items: flex-start; flex-direction: column; }
+        .share-link-controls { align-items: stretch; flex-direction: column; }
       }
     </style>
   </head>
@@ -151,6 +156,13 @@
             <div class="share-row">
               <span class="share-hint" id="share-hint">Comparte un enlace con estos resultados.</span>
               <button class="button" id="share-button" type="button"><span aria-hidden="true">↗</span> Compartir resultado</button>
+            </div>
+            <div class="share-link-box" id="share-link-box" hidden>
+              <label for="share-url">Enlace para compartir</label>
+              <div class="share-link-controls">
+                <input id="share-url" type="text" readonly aria-label="Enlace para compartir">
+                <button class="button secondary" id="copy-link" type="button">Copiar enlace</button>
+              </div>
             </div>
             <p class="sr-only" id="announcement" aria-live="polite"></p>
           </div>
@@ -311,6 +323,24 @@
           status.classList.toggle("error", isError);
         }
 
+        async function copyShareLink() {
+          const linkInput = document.querySelector("#share-url");
+          linkInput.focus();
+          linkInput.select();
+          try {
+            if (navigator.clipboard && window.isSecureContext) {
+              await navigator.clipboard.writeText(linkInput.value);
+            } else if (!document.execCommand("copy")) {
+              throw new Error("Selecciona el enlace y cópialo manualmente.");
+            }
+            shareHint.textContent = "¡Enlace copiado! Compártelo con quien quieras.";
+            document.querySelector("#announcement").textContent = "Enlace copiado al portapapeles.";
+          } catch (error) {
+            shareHint.textContent = "El enlace está listo. Selecciónalo y cópialo para compartirlo.";
+            setStatus(`No se pudo copiar automáticamente: ${error.message}`, true);
+          }
+        }
+
         try {
           const shared = decodeSharedResult(window.location.hash);
           if (shared) {
@@ -361,21 +391,34 @@
 
         document.querySelector("#share-button").addEventListener("click", async () => {
           try {
-            if (!readOnly) result = readForm();
+            if (!readOnly) {
+              result = readForm();
+              render();
+            }
             const url = `${window.location.href.split("#")[0]}${sharedPrefix}${encodeResult(result)}`;
+            document.querySelector("#share-url").value = url;
+            document.querySelector("#share-link-box").hidden = false;
+            shareHint.textContent = "Enlace listo: puedes copiarlo o compartirlo.";
             if (navigator.share) {
-              await navigator.share({ title: result.title, text: `${result.lottery}: ${result.balls.map((ball) => String(ball.number).padStart(2, "0")).join(" · ")}`, url });
-            } else if (navigator.clipboard && window.isSecureContext) {
-              await navigator.clipboard.writeText(url);
-              shareHint.textContent = "¡Enlace copiado! Compártelo con quien quieras.";
-              document.querySelector("#announcement").textContent = "Enlace copiado al portapapeles.";
+              try {
+                await navigator.share({ title: result.title, text: `${result.lottery}: ${result.balls.map((ball) => String(ball.number).padStart(2, "0")).join(" · ")}`, url });
+                shareHint.textContent = "Resultado compartido. También puedes copiar el enlace.";
+              } catch (error) {
+                if (error.name === "AbortError") {
+                  shareHint.textContent = "No se compartió. Puedes copiar el enlace de abajo.";
+                } else {
+                  await copyShareLink();
+                }
+              }
             } else {
-              window.prompt("Copia este enlace para compartir el resultado:", url);
+              await copyShareLink();
             }
           } catch (error) {
-            if (error.name !== "AbortError") setStatus(`No se pudo compartir el resultado: ${error.message}`, true);
+            setStatus(`No se pudo preparar el enlace: ${error.message}`, true);
           }
         });
+
+        document.querySelector("#copy-link").addEventListener("click", copyShareLink);
       })();
     </script>
   </body>

@@ -109,12 +109,6 @@
       .form-status.error { color: #bd3840; }
       .footer { margin-top: 19px; color: #aeb3c3; font-size: 11px; text-align: center; }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
-      .editor.is-readonly .fields, .editor.is-readonly .number-fields, .editor.is-readonly .editor-actions, .editor.is-readonly .edit-badge { display: none; }
-      .editor.is-readonly .editor-heading { margin-bottom: 0; }
-      .editor.is-readonly .editor-heading p { margin-top: 7px; line-height: 1.5; }
-      .editor.is-readonly .editor-heading p::after { content: " Para hacer cambios, crea tu propia copia."; }
-      .editor.is-readonly #edit-copy { display: inline-flex; margin-top: 15px; }
-      #edit-copy { display: none; }
       @media (max-width: 800px) {
         .layout { grid-template-columns: 1fr; }
         .editor { grid-row: 2; }
@@ -206,10 +200,9 @@
             </div>
             <p class="form-status" id="form-status" role="status"></p>
           </form>
-          <button class="button secondary" id="edit-copy" type="button">Editar una copia</button>
         </section>
       </div>
-      <footer class="footer">Herramienta didáctica. Los resultados se guardan en este navegador; cada enlace compartido contiene una copia de los resultados.</footer>
+      <footer class="footer">Herramienta didáctica. Tus cambios se guardan en tu navegador; los enlaces compartidos muestran una copia de solo lectura.</footer>
     </main>
 
     <script>
@@ -365,9 +358,8 @@
           if (shared) {
             result = shared;
             readOnly = true;
-            editor.classList.add("is-readonly");
-            document.querySelector("#editor-description").textContent = "Estás viendo un resultado compartido.";
-            shareHint.textContent = "Enlace compartido: copia o guarda estos resultados.";
+            editor.hidden = true;
+            shareHint.textContent = "Resultado compartido en modo de solo lectura.";
           } else {
             const saved = localStorage.getItem(STORAGE_KEY);
             if (saved) {
@@ -398,14 +390,6 @@
           result = clone(DEFAULT_RESULT);
           render();
           if (saveResult()) setStatus("Se restableció el resultado de ejemplo.");
-        });
-
-        document.querySelector("#edit-copy").addEventListener("click", () => {
-          readOnly = false;
-          editor.classList.remove("is-readonly");
-          document.querySelector("#editor-description").textContent = "Edita esta copia y guárdala en tu navegador.";
-          render();
-          setStatus("Ya puedes editar este resultado y compartir tu propia copia.");
         });
 
         document.querySelector("#share-button").addEventListener("click", async () => {

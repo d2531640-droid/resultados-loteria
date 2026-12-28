@@ -8,4 +8,6 @@ Pulsa **Compartir resultado**. El enlace generado muestra una copia del resultad
 
 ## Publicación
 
-El sitio se publica automáticamente en GitHub Pages al subir cambios a `main`, mediante el flujo de trabajo en `.github/workflows/pages.yml`.
+La primera vez, entra en **Settings → Pages** y selecciona **GitHub Actions** como origen de publicación. GitHub requiere habilitar Pages desde la configuración del repositorio; después de ese paso, el flujo de trabajo en `.github/workflows/pages.yml` publica el sitio automáticamente al subir cambios a `main`.
+
+Para volver a publicar manualmente, abre la pestaña **Actions**, selecciona **Publicar sitio en GitHub Pages** y pulsa **Run workflow**. La dirección del sitio será `https://d2531640-droid.github.io/resultados-loteria/`.
